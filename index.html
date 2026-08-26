@@ -1,1 +1,485 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debt-free date calculator — plan your payoff</title>
+<meta name="description" content="Free debt snowball and avalanche calculator. See your exact debt-free date and how much interest you can save.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1EC;
+    --card:#FFFFFF;
+    --ink:#1E2A22;
+    --ink-soft:#4B5A50;
+    --hair:#DCD9CC;
+    --green:#2F6F4E;
+    --green-dark:#1F4E36;
+    --green-pale:#E3EEE7;
+    --copper:#B8895B;
+    --copper-pale:#F3E9DF;
+    --red:#B3492F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    margin:0 0 .4em;
+    color:var(--ink);
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px;}
+  a{color:var(--green-dark);}
+ 
+  /* header */
+  header.hero{
+    border-bottom:1px solid var(--hair);
+    padding:52px 0 44px;
+  }
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--green-dark);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  header.hero h1{
+    font-size:clamp(30px,4.4vw,44px);
+    max-width:14ch;
+    letter-spacing:-.01em;
+  }
+  header.hero p{
+    max-width:56ch;
+    color:var(--ink-soft);
+    font-size:17px;
+    margin:14px 0 0;
+  }
+ 
+  /* section spacing */
+  section{padding:44px 0;}
+  section.tight{padding:28px 0;}
+  .section-title{font-size:22px;margin-bottom:6px;}
+  .section-sub{color:var(--ink-soft);font-size:15px;margin-bottom:22px;}
+ 
+  /* card */
+  .card{
+    background:var(--card);
+    border:1px solid var(--hair);
+    border-radius:var(--radius);
+    padding:28px;
+  }
+ 
+  /* debt rows */
+  #debtTable{width:100%;border-collapse:collapse;margin-bottom:14px;}
+  #debtTable th{
+    text-align:left;font-size:12px;letter-spacing:.03em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--hair);
+  }
+  #debtTable td{padding:8px 8px;vertical-align:middle;}
+  #debtTable tr:not(:last-child) td{border-bottom:1px solid var(--hair);}
+  #debtTable input{
+    width:100%;
+    border:1px solid var(--hair);
+    border-radius:6px;
+    padding:8px 10px;
+    font:inherit;
+    font-variant-numeric: tabular-nums;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  #debtTable input:focus{outline:2px solid var(--green);outline-offset:1px;}
+  .col-name{width:34%;}
+  .col-num{width:18%;}
+  .col-rm{width:44px;text-align:center;}
+  .rm-btn{
+    background:none;border:1px solid var(--hair);border-radius:6px;
+    width:32px;height:32px;cursor:pointer;color:var(--ink-soft);font-size:16px;line-height:1;
+  }
+  .rm-btn:hover{border-color:var(--red);color:var(--red);}
+ 
+  .row-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:26px;}
+  .add-btn{
+    background:none;border:1px dashed var(--hair);border-radius:8px;
+    padding:9px 16px;font:inherit;font-size:14px;color:var(--green-dark);cursor:pointer;
+  }
+  .add-btn:hover{border-color:var(--green);background:var(--green-pale);}
+ 
+  .controls{
+    display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;
+    padding-top:22px;border-top:1px solid var(--hair);margin-bottom:24px;
+  }
+  .field label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;font-weight:500;}
+  .field input[type=number]{
+    border:1px solid var(--hair);border-radius:6px;padding:9px 12px;font:inherit;
+    width:160px;background:var(--paper);color:var(--ink);
+  }
+  .method-toggle{display:flex;gap:8px;}
+  .method-toggle button{
+    border:1px solid var(--hair);background:var(--card);border-radius:6px;
+    padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink-soft);
+  }
+  .method-toggle button.active{
+    background:var(--green);border-color:var(--green);color:#fff;
+  }
+ 
+  .calc-btn{
+    background:var(--green);color:#fff;border:none;border-radius:8px;
+    padding:13px 22px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .calc-btn:hover{background:var(--green-dark);}
+  .err{color:var(--red);font-size:13px;margin-top:10px;display:none;}
+ 
+  /* results */
+  #results{display:none;margin-top:30px;}
+  .stat-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;margin-bottom:26px;
+  }
+  .stat{background:var(--green-pale);border-radius:8px;padding:16px 18px;}
+  .stat .num{font-family:'Fraunces',serif;font-size:26px;color:var(--green-dark);}
+  .stat .label{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+ 
+  .bars{margin-bottom:8px;}
+  .bar-row{margin-bottom:16px;}
+  .bar-label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:5px;}
+  .bar-track{background:var(--paper);border:1px solid var(--hair);border-radius:6px;height:14px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px 0 0 6px;}
+  .bar-fill.min{background:#C9C3AE;}
+  .bar-fill.plan{background:var(--green);}
+ 
+  table.order-table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px;}
+  table.order-table th{
+    text-align:left;padding:8px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;
+    color:var(--ink-soft);border-bottom:1px solid var(--hair);
+  }
+  table.order-table td{padding:9px 8px;border-bottom:1px solid var(--hair);}
+ 
+  /* ad slot */
+  .ad-slot{
+    border:1px dashed var(--hair);border-radius:var(--radius);
+    padding:18px;text-align:center;color:var(--ink-soft);font-size:13px;
+    background:var(--card);
+  }
+ 
+  /* product promo */
+  .promo{
+    display:flex;gap:26px;align-items:center;flex-wrap:wrap;
+    background:var(--copper-pale);border-radius:var(--radius);padding:28px;border:1px solid #E4D3BE;
+  }
+  .promo-badge{
+    display:inline-block;background:var(--copper);color:#fff;font-size:12px;font-weight:600;
+    letter-spacing:.03em;text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:10px;
+  }
+  .promo h3{font-size:21px;margin-bottom:8px;}
+  .promo p{color:var(--ink-soft);font-size:15px;max-width:46ch;margin:0 0 16px;}
+  .promo-price{font-family:'Fraunces',serif;font-size:24px;color:var(--ink);}
+  .buy-btn{
+    display:inline-block;background:var(--ink);color:#fff;text-decoration:none;
+    padding:12px 22px;border-radius:8px;font-weight:600;font-size:15px;margin-top:14px;
+  }
+  .buy-btn:hover{background:var(--green-dark);}
+  .promo-left{flex:1;min-width:240px;}
+  .promo-right{width:200px;text-align:center;}
+  .promo-thumb{
+    width:100%;aspect-ratio:4/5;background:var(--card);border:1px solid #E4D3BE;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:13px;
+  }
+ 
+  footer{
+    border-top:1px solid var(--hair);padding:30px 0 50px;color:var(--ink-soft);font-size:13px;
+  }
+  footer a{color:var(--ink-soft);}
+ 
+  @media (max-width:640px){
+    #debtTable thead{display:none;}
+    #debtTable tr{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;}
+    #debtTable td{padding:0;border:none !important;width:auto;flex:1 1 44%;}
+    .col-rm{flex:0 0 auto;}
+    .controls{gap:16px;}
+  }
+</style>
+</head>
+<body>
+ 
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Free calculator</div>
+    <h1>Find your exact debt-free date</h1>
+    <p>Enter what you owe, pick a payoff method, and see how many months faster you're done — and how much interest you keep — by adding extra to your payment.</p>
+  </div>
+</header>
+ 
+<section class="tight">
+  <div class="wrap">
+    <div class="card">
+      <table id="debtTable">
+        <thead>
+          <tr>
+            <th class="col-name">Debt</th>
+            <th class="col-num">Balance ($)</th>
+            <th class="col-num">Interest rate (%)</th>
+            <th class="col-num">Min. payment ($)</th>
+            <th class="col-rm"></th>
+          </tr>
+        </thead>
+        <tbody id="debtBody"></tbody>
+      </table>
+ 
+      <div class="row-actions">
+        <button class="add-btn" id="addRow" type="button">+ Add another debt</button>
+      </div>
+ 
+      <div class="controls">
+        <div class="field">
+          <label for="extra">Extra you can put toward debt each month</label>
+          <input type="number" id="extra" value="150" min="0" step="10">
+        </div>
+        <div class="field">
+          <label>Payoff method</label>
+          <div class="method-toggle">
+            <button type="button" id="btnAvalanche" class="active">Avalanche (highest rate first)</button>
+            <button type="button" id="btnSnowball">Snowball (smallest balance first)</button>
+          </div>
+        </div>
+      </div>
+ 
+      <button class="calc-btn" id="calcBtn" type="button">Calculate my payoff plan</button>
+      <div class="err" id="errMsg">Add at least one debt with a balance and minimum payment above zero.</div>
+ 
+      <div id="results">
+        <div class="stat-grid">
+          <div class="stat"><div class="num" id="statDate">—</div><div class="label">Debt-free date</div></div>
+          <div class="stat"><div class="num" id="statMonths">—</div><div class="label">Months to freedom</div></div>
+          <div class="stat"><div class="num" id="statInterest">—</div><div class="label">Total interest paid</div></div>
+          <div class="stat"><div class="num" id="statSaved">—</div><div class="label">Interest saved vs. minimums only</div></div>
+        </div>
+ 
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-label"><span>Paying minimums only</span><span id="lblMin">—</span></div>
+            <div class="bar-track"><div class="bar-fill min" id="fillMin" style="width:100%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Your plan</span><span id="lblPlan">—</span></div>
+            <div class="bar-track"><div class="bar-fill plan" id="fillPlan" style="width:0%"></div></div>
+          </div>
+        </div>
+ 
+        <table class="order-table">
+          <thead><tr><th>Payoff order</th><th>Balance</th><th>Paid off in</th></tr></thead>
+          <tbody id="orderBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- AD SLOT #1 — paste your AdSense (or other) ad unit code inside this div.
+     It sits between the calculator and the content below, a natural break point. -->
+<section class="tight">
+  <div class="wrap">
+    <div class="ad-slot" id="adSlotTop">Ad space — paste your ad unit code here</div>
+  </div>
+</section>
+ 
+<section>
+  <div class="wrap">
+    <div class="section-title">Pair this with a plan for every dollar</div>
+    <div class="section-sub">A calculator shows the finish line. A budget is what actually gets you there.</div>
+    <div class="promo">
+      <div class="promo-left">
+        <span class="promo-badge">Digital download</span>
+        <h3>The zero-based budget planner</h3>
+        <p>A simple spreadsheet template that assigns every dollar of income a job — bills, debt payoff, savings — before the month starts. Works in Google Sheets or Excel, no formulas to learn.</p>
+        <div class="promo-price">$9</div>
+        <a href="#" class="buy-btn" id="buyLink">Get the template →</a>
+      </div>
+      <div class="promo-right">
+        <div class="promo-thumb">Template preview image</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- AD SLOT #2 — a second, optional placement above the footer. -->
+<section class="tight">
+  <div class="wrap">
+    <div class="ad-slot" id="adSlotBottom">Ad space — paste your ad unit code here</div>
+  </div>
+</section>
+ 
+<footer>
+  <div class="wrap">
+    <p>This tool gives general estimates for planning purposes only and isn't financial advice. It assumes fixed interest rates and consistent monthly payments.</p>
+  </div>
+</footer>
+ 
+<script>
+  const debtBody = document.getElementById('debtBody');
+  const startingDebts = [
+    { name: 'Credit card', balance: 3200, rate: 22.9, min: 90 },
+    { name: 'Car loan', balance: 9500, rate: 6.5, min: 220 },
+  ];
+ 
+  function addRow(debt){
+    debt = debt || { name:'', balance:'', rate:'', min:'' };
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-name"><input type="text" class="f-name" placeholder="e.g. Credit card" value="${debt.name}"></td>
+      <td class="col-num"><input type="number" class="f-balance" min="0" step="1" value="${debt.balance}"></td>
+      <td class="col-num"><input type="number" class="f-rate" min="0" step="0.1" value="${debt.rate}"></td>
+      <td class="col-num"><input type="number" class="f-min" min="0" step="1" value="${debt.min}"></td>
+      <td class="col-rm"><button type="button" class="rm-btn" aria-label="Remove debt">×</button></td>
+    `;
+    tr.querySelector('.rm-btn').addEventListener('click', () => {
+      if (debtBody.children.length > 1) tr.remove();
+    });
+    debtBody.appendChild(tr);
+  }
+ 
+  startingDebts.forEach(addRow);
+  document.getElementById('addRow').addEventListener('click', () => addRow());
+ 
+  let method = 'avalanche';
+  const btnAvalanche = document.getElementById('btnAvalanche');
+  const btnSnowball = document.getElementById('btnSnowball');
+  btnAvalanche.addEventListener('click', () => { method = 'avalanche'; btnAvalanche.classList.add('active'); btnSnowball.classList.remove('active'); });
+  btnSnowball.addEventListener('click', () => { method = 'snowball'; btnSnowball.classList.add('active'); btnAvalanche.classList.remove('active'); });
+ 
+  function readDebts(){
+    const rows = [...debtBody.querySelectorAll('tr')];
+    const debts = [];
+    rows.forEach((row, i) => {
+      const name = row.querySelector('.f-name').value.trim() || `Debt ${i+1}`;
+      const balance = parseFloat(row.querySelector('.f-balance').value);
+      const rate = parseFloat(row.querySelector('.f-rate').value);
+      const min = parseFloat(row.querySelector('.f-min').value);
+      if (!isNaN(balance) && balance > 0 && !isNaN(min) && min > 0){
+        debts.push({ name, balance, rate: isNaN(rate) ? 0 : rate, min });
+      }
+    });
+    return debts;
+  }
+ 
+  function simulate(debts, extra, useOrder){
+    // deep copy
+    let d = debts.map(x => ({...x, paidMonth: null}));
+    let month = 0;
+    let totalInterest = 0;
+    const maxMonths = 720;
+    const order = [];
+ 
+    while (d.some(x => x.balance > 0.005) && month < maxMonths){
+      month++;
+      // accrue interest
+      d.forEach(x => {
+        if (x.balance > 0){
+          const monthlyRate = (x.rate/100)/12;
+          const interest = x.balance * monthlyRate;
+          totalInterest += interest;
+          x.balance += interest;
+        }
+      });
+      // pay minimums
+      let freed = extra;
+      d.forEach(x => {
+        if (x.balance > 0){
+          const pay = Math.min(x.min, x.balance);
+          x.balance -= pay;
+        }
+      });
+      // any debt whose min exceeded its remaining balance frees up its min for snowball too
+      d.forEach(x => {
+        if (x.balance <= 0.005 && x.balance > -Infinity && x.min > 0 && x.paidMonth === null && x.balance <= 0.005){
+          // already handled below when balance hits zero
+        }
+      });
+      // build priority order among still-open debts
+      let open = d.filter(x => x.balance > 0.005);
+      open.sort((a,b) => useOrder === 'avalanche' ? b.rate - a.rate : a.balance - b.balance);
+      // apply extra + freed minimums from already-paid debts this round to top priority
+      // recompute freed minimums from debts that are already at 0 (paid in earlier months)
+      let bonus = extra;
+      d.forEach(x => { if (x.balance <= 0.005 && x.paidMonth !== null) bonus += x.min; });
+      for (const x of open){
+        if (bonus <= 0) break;
+        const pay = Math.min(bonus, x.balance);
+        x.balance -= pay;
+        bonus -= pay;
+      }
+      d.forEach(x => {
+        if (x.balance <= 0.005 && x.paidMonth === null){
+          x.paidMonth = month;
+          order.push({ name: x.name, month });
+        }
+      });
+    }
+    return { months: month, totalInterest, order };
+  }
+ 
+  document.getElementById('calcBtn').addEventListener('click', () => {
+    const debts = readDebts();
+    const errEl = document.getElementById('errMsg');
+    if (debts.length === 0){
+      errEl.style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+      return;
+    }
+    errEl.style.display = 'none';
+ 
+    const extra = parseFloat(document.getElementById('extra').value) || 0;
+ 
+    const planResult = simulate(debts, extra, method);
+    const minResult = simulate(debts, 0, method);
+ 
+    const fmtMoney = n => '$' + Math.round(n).toLocaleString();
+    const fmtMonths = m => {
+      const y = Math.floor(m/12), mo = m%12;
+      if (y === 0) return `${mo} mo`;
+      if (mo === 0) return `${y} yr`;
+      return `${y} yr ${mo} mo`;
+    };
+ 
+    const now = new Date();
+    const freeDate = new Date(now.getFullYear(), now.getMonth() + planResult.months, 1);
+    document.getElementById('statDate').textContent = freeDate.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+    document.getElementById('statMonths').textContent = fmtMonths(planResult.months);
+    document.getElementById('statInterest').textContent = fmtMoney(planResult.totalInterest);
+    const savedInterest = Math.max(0, minResult.totalInterest - planResult.totalInterest);
+    document.getElementById('statSaved').textContent = fmtMoney(savedInterest);
+ 
+    document.getElementById('lblMin').textContent = fmtMonths(minResult.months);
+    document.getElementById('lblPlan').textContent = fmtMonths(planResult.months);
+    const maxM = Math.max(minResult.months, planResult.months, 1);
+    document.getElementById('fillMin').style.width = (minResult.months/maxM*100) + '%';
+    document.getElementById('fillPlan').style.width = (planResult.months/maxM*100) + '%';
+ 
+    const orderBody = document.getElementById('orderBody');
+    orderBody.innerHTML = '';
+    planResult.order.forEach((o, i) => {
+      const original = debts.find(x => x.name === o.name);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i+1}. ${o.name}</td><td>${fmtMoney(original ? original.balance : 0)}</td><td>${fmtMonths(o.month)}</td>`;
+      orderBody.appendChild(tr);
+    });
+ 
+    document.getElementById('results').style.display = 'block';
+  });
+ 
+  // Replace with your real product link
+  document.getElementById('buyLink').href = '#';
+</script>
+ 
+</body>
+</html>
